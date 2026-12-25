@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KotoLite — 73 MiB BERT-Free Japanese TTS</title>
+  <meta name="description" content="73.02 MiB single-file, BERT-free, 44.1 kHz Japanese TTS engine derived from Style-Bert-VITS2 (JP-Extra). Audio demos, JVNV benchmarks, cross-ISA quantization reversal, and Quick Start." />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="KotoLite Home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">KotoLite</span>
+        <span class="brand-ver">v1.0</span>
+      </a>
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="#listen" data-i18n="navListen">試聴</a>
+        <a href="#benchmarks" data-i18n="navBench">ベンチマーク</a>
+        <a href="#cross-isa" data-i18n="navIsa">CPU 量子化</a>
+        <a href="#scaling" data-i18n="navScale">多話者容量</a>
+        <a href="#quickstart" data-i18n="navStart">クイックスタート</a>
+      </nav>
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="ja">日本語</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <a class="icon-link" href="https://github.com/Untitled-Story/KotoLite" target="_blank" rel="noopener">GitHub</a>
+        <a class="icon-link" href="https://huggingface.co/Untitled-Story/KotoLite" target="_blank" rel="noopener">HF</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <img class="hero-logo" src="logo.svg" alt="KotoLite" width="460" />
+        <p class="hero-lead" data-i18n="heroLead">
+          73.02 MiB 単一ファイル・BERT 不要・44.1 kHz の日本語音声合成エンジン。Style-Bert-VITS2 (JP-Extra) から DeBERTa-v2-large を切り離し、オフライン端末・デスクトップ・ゲーム組み込み向けに設計しました。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#listen" data-i18n="ctaListen">サンプルを試聴</a>
+          <a class="btn btn-outline" href="https://huggingface.co/Untitled-Story/KotoLite" target="_blank" rel="noopener" data-i18n="ctaHF">ベースモデル (HF)</a>
+          <a class="btn btn-outline" href="https://github.com/Untitled-Story/KotoLite" target="_blank" rel="noopener" data-i18n="ctaGH">ソースコード</a>
+        </div>
+        <dl class="hero-specs">
+          <div>
+            <dt data-i18n="specSizeLabel">ONNX 配置サイズ</dt>
+            <dd>73.02 MiB <span class="spec-note" data-i18n="specShrink">原版比 20.49× 縮小</span></dd>
+          </div>
+          <div>
+            <dt data-i18n="specRateLabel">出力サンプリングレート</dt>
+            <dd>44.1 kHz <span class="spec-note">BERT-free</span></dd>
+          </div>
+          <div>
+            <dt>Apple M5 (4T CPU)</dt>
+            <dd>RTF 0.1133 <span class="spec-note">tiered ONNX</span></dd>
+          </div>
+          <div>
+            <dt>RTX 4090 (GPU)</dt>
+            <dd>RTF 0.0102 <span class="spec-note">79.1 ms / sent</span></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="listen" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="listenTitle">試聴ルーム</h2>
+          <p class="section-sub" data-i18n="listenSub">
+            オープンソースコーパス JVNV（CC BY-SA 4.0）の同一 156 発話で学習した 6 モデルを、すべて線形ゲインのみで −20.0 LUFS に揃えて比較できます。
+          </p>
+        </div>
+
+        <div class="listen-controls">
+          <div class="control-group">
+            <span class="control-label" data-i18n="speakerLabel">話者</span>
+            <div class="seg" role="tablist" aria-label="Speaker">
+              <button type="button" class="seg-btn active" data-spk="F1" role="tab" aria-selected="true" data-i18n="spkF1">F1（女性）</button>
+              <button type="button" class="seg-btn" data-spk="M1" role="tab" aria-selected="false" data-i18n="spkM1">M1（男性）</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label" data-i18n="sentenceLabel">評価文</span>
+            <div class="seg" role="tablist" aria-label="Sentence">
+              <button type="button" class="seg-btn" data-sent="cheer" role="tab" aria-selected="false" data-i18n="sentCheer">会話・抑揚</button>
+              <button type="button" class="seg-btn" data-sent="long" role="tab" aria-selected="false" data-i18n="sentLong">長文・呼吸</button>
+              <button type="button" class="seg-btn active" data-sent="kanji" role="tab" aria-selected="true" data-i18n="sentKanji">難読漢字</button>
+            </div>
+          </div>
+
+          <label class="sync-toggle">
+            <input type="checkbox" id="syncToggle" checked />
+            <span data-i18n="syncAB">再生位置を同期して切替 (A/B)</span>
+          </label>
+        </div>
+
+        <div class="sentence-box">
+          <span class="sent-id" id="sentId">s07_kanji</span>
+          <p class="sent-text" id="sentText">曖昧な記憶を辿りながら、薄暗く静謐な図書館の書棚で一冊の古い随筆集を見つけた。</p>
+        </div>
+
+        <div class="track-list" id="trackList" aria-live="polite"></div>
+        <p class="listen-note" data-i18n="listenNote">
+          すべての音声は非圧縮 16-bit PCM モノラル WAV（KotoLite / SBV2 は 44.1 kHz、GPT-SoVITS v2 は 32 kHz）です。再生を押すまで音声ファイルは読み込まれません。
+        </p>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-head head-row">
+          <div>
+            <h2 data-i18n="benchTitle">ベンチマーク比較</h2>
+            <p class="section-sub" data-i18n="benchSub">
+              同一 156 発話（学習）と held-out 30 発話（SIM / 実音声参照）で計測。学習は完全直列（concurrency=1）です。
+            </p>
+          </div>
+          <div class="seg" role="tablist" aria-label="Benchmark speaker">
+            <button type="button" class="seg-btn active" data-bspk="F1" role="tab" aria-selected="true">F1</button>
+            <button type="button" class="seg-btn" data-bspk="M1" role="tab" aria-selected="false">M1</button>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <figure class="panel chart-panel">
+            <figcaption class="panel-head">
+              <span data-i18n="chartNisqa">NISQA MOS（高いほど良好）</span>
+              <span class="panel-meta" id="nisqaCeilingMeta"></span>
+            </figcaption>
+            <div id="chartNisqa"></div>
+          </figure>
+          <figure class="panel chart-panel">
+            <figcaption class="panel-head">
+              <span data-i18n="chartSim">話者類似度 SIM（高いほど良好）</span>
+              <span class="panel-meta">WeSpeaker ResNet34-LM</span>
+            </figcaption>
+            <div id="chartSim"></div>
+          </figure>
+          <figure class="panel chart-panel">
+            <figcaption class="panel-head">
+              <span data-i18n="chartSize">配置サイズ（MiB、小さいほど軽量）</span>
+              <span class="panel-meta" data-i18n="chartSizeMeta">単一話者配布</span>
+            </figcaption>
+            <div id="chartSize"></div>
+          </figure>
+          <figure class="panel chart-panel">
+            <figcaption class="panel-head">
+              <span data-i18n="chartCpu">x86_64 4T CPU RTF（低いほど高速）</span>
+              <span class="panel-meta">AMD EPYC 7K62 / ORT 1.32.0</span>
+            </figcaption>
+            <div id="chartCpu"></div>
+          </figure>
+        </div>
+
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table class="data-table" id="benchTable">
+              <thead>
+                <tr>
+                  <th data-i18n="thModel">モデル</th>
+                  <th class="num" data-i18n="thSize">サイズ (MiB)</th>
+                  <th class="num" data-i18n="thPrep">前処理 (s)</th>
+                  <th class="num" data-i18n="thTrain">学習 (s)</th>
+                  <th class="num">GPU RTF</th>
+                  <th class="num">x86 4T RTF</th>
+                  <th class="num">CER ↓</th>
+                  <th class="num">SIM ↑</th>
+                  <th class="num">NISQA ↑</th>
+                  <th class="num" data-i18n="thSil">静音 (dBFS)</th>
+                </tr>
+              </thead>
+              <tbody id="benchBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="inline-note">
+          <span data-i18n="rawBenchNote">全 12 構成の NISQA サブ指標・帯域比・生データ脚注は</span>
+          <a href="benchmarks.md" data-i18n="rawBenchLink">docs/benchmarks.md</a>
+          <span data-i18n="rawBenchEnd">にまとめています。</span>
+        </p>
+
+        <details class="notes-toggle">
+          <summary data-i18n="footnotesTitle">計測条件と注記（1–7）</summary>
+          <ul class="notes-list" id="footnotesList"></ul>
+        </details>
+      </div>
+    </section>
+
+    <section id="cross-isa" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="isaTitle">CPU アーキテクチャ別の量子化速度逆転</h2>
+          <p class="section-sub" data-i18n="isaSub">
+            バイト単位で同一の F1 ONNX ファイルと同一のトークン入力を、両環境とも onnxruntime 1.32.0 で計測しました。
+          </p>
+        </div>
+
+        <div class="panel isa-panel">
+          <div class="isa-legend">
+            <span><i class="swatch" style="background: var(--sky)"></i><code>tiered</code> (73.02 MiB)</span>
+            <span><i class="swatch" style="background: var(--lavender)"></i><code>fp16</code> (84.19 MiB)</span>
+          </div>
+          <div id="isaChart"></div>
+        </div>
+
+        <p class="takeaway" data-i18n="isaTakeaway">
+          結論：ARM64 / モバイル向けには <strong>tiered</strong>（Apple M5 で 1.68×〜2.00× 高速）、AVX-512 VNNI 非対応の x86 向けには <strong>fp16</strong>（Zen 2 で 1.24× 高速）を推奨します。
+        </p>
+      </div>
+    </section>
+
+    <section id="scaling" class="section">
+      <div class="container">
+        <div class="section-head head-row">
+          <div>
+            <h2 data-i18n="scaleTitle">多話者配布のストレージ推移</h2>
+            <p class="section-sub" data-i18n="scaleSub">
+              スライダーを動かして、話者数 N ごとの合計配布サイズ（MiB）を比較できます。
+            </p>
+          </div>
+          <div class="slider-wrap">
+            <label for="speakerSlider" class="slider-label">
+              <span data-i18n="scaleCountLabel">話者数</span>: <strong id="speakerCountVal">26</strong>
+            </label>
+            <input id="speakerSlider" type="range" min="1" max="26" value="26" />
+          </div>
+        </div>
+
+        <div class="panel scale-panel">
+          <div class="scale-readout" id="scaleReadout"></div>
+          <div id="scaleChart" class="scale-chart"></div>
+        </div>
+
+        <p class="takeaway" data-i18n="scaleTakeaway">
+          現在の未スリム化ベース（298.73 MiB）では、<strong>kotolite_lora</strong> は <strong>N ≥ 2</strong> で Full FP32 を下回り、<strong>N ≥ 6</strong> で tiered ONNX を下回ります（26 話者合計 652.3 MiB）。
+        </p>
+      </div>
+    </section>
+
+    <section id="evaluation" class="section">
+      <div class="container split-grid">
+        <div>
+          <h2 data-i18n="blindTitle">簡易ブラインド試聴（n=1）</h2>
+          <p class="section-sub" data-i18n="blindSub">
+            −20.0 LUFS に揃えた 3 構成（Full / LoRA / SBV2）× 3 文 × 2 話者の内部主観チェック結果です。
+          </p>
+          <div class="panel table-panel compact">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="thModel">モデル</th>
+                  <th class="num" data-i18n="thFirst">1 位回数</th>
+                  <th class="num">Borda (/12)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-koto">
+                  <td><code>kotolite_full</code></td>
+                  <td class="num"><strong>4 / 6</strong></td>
+                  <td class="num"><strong>10.0</strong></td>
+                </tr>
+                <tr class="is-koto">
+                  <td><code>kotolite_lora</code></td>
+                  <td class="num">2 / 6</td>
+                  <td class="num">6.5</td>
+                </tr>
+                <tr>
+                  <td><code>sbv2_deberta_156</code></td>
+                  <td class="num">0 / 6</td>
+                  <td class="num">1.5</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="caveat" data-i18n="blindCaveat">
+            注記：単一聴取者（n=1）の参考値で、知覚差は全体的に僅差でした。ランダム化キーは話者単位で両話者とも同一割り当て（A=full, B=sbv2, C=lora）となっており、GPT-SoVITS と ONNX は本比較に含まれていません。
+          </p>
+        </div>
+
+        <div>
+          <h2 data-i18n="scopeTitle">対応範囲と非対象</h2>
+          <div class="scope-block">
+            <h3 data-i18n="scopeYesTitle">対応していること</h3>
+            <ul class="clean-list" id="scopeYes"></ul>
+          </div>
+          <div class="scope-block">
+            <h3 data-i18n="scopeNoTitle">対象外（Non-Goals）</h3>
+            <ul class="clean-list" id="scopeNo"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="qsTitle">クイックスタート</h2>
+          <p class="section-sub" data-i18n="qsSub">
+            リポジトリの clone と重み取得だけで動作します。Style-Bert-VITS2 リポジトリの個別 clone は不要です。
+          </p>
+        </div>
+
+        <div class="code-stack">
+          <div class="code-card">
+            <div class="code-head">
+              <span data-i18n="qsStep1">1. リポジトリとベースモデル取得</span>
+              <button type="button" class="copy-btn" data-copy="cmd1" data-i18n="copyBtn">コピー</button>
+            </div>
+            <pre><code id="cmd1">git clone https://github.com/Untitled-Story/KotoLite.git && cd KotoLite
+hf download Untitled-Story/KotoLite G_0_lite.safetensors char_vocab.json --local-dir ./runs/g0_lite
+
+# 学習時のみ必要な上流の判別器・WavLM（推論・ONNX 変換には不要）
+hf download litagin/Style-Bert-VITS2-2.0-base-JP-Extra D_0.safetensors WD_0.safetensors --local-dir ./runs/sbv2_disc
+hf download microsoft/wavlm-base-plus pytorch_model.bin config.json --local-dir ./slm/wavlm-base-plus</code></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span data-i18n="qsStep2">2. ファインチューニング（kotolite_full / kotolite_lora）</span>
+              <button type="button" class="copy-btn" data-copy="cmd2" data-i18n="copyBtn">コピー</button>
+            </div>
+            <pre><code id="cmd2"># フル微調（品質優先）
+python scripts/train_kotolite.py \
+  --config /path/to/dataset/config.json \
+  --g0-lite ./runs/g0_lite/G_0_lite.safetensors \
+  --char-vocab ./runs/g0_lite/char_vocab.json \
+  --d0 ./runs/sbv2_disc/D_0.safetensors \
+  --wd0 ./runs/sbv2_disc/WD_0.safetensors \
+  --max-steps 1000 --schedule-steps 1200 --batch-size 16 \
+  --dec-decay-start 400 --dec-decay-end 844 \
+  --dec-min-factor 0.0 --dec-freeze-at-zero \
+  --save-every 1000 --out-dir ./runs/my_voice
+
+# LoRA 差分カートリッジ（多話者向け、13.6 MiB FP16）
+python scripts/train_lora.py \
+  --config /path/to/dataset/config.json \
+  --g0-lite ./runs/g0_lite/G_0_lite.safetensors \
+  --char-vocab ./runs/g0_lite/char_vocab.json \
+  --d0 ./runs/sbv2_disc/D_0.safetensors \
+  --wd0 ./runs/sbv2_disc/WD_0.safetensors \
+  --out ./runs/my_voice/my_voice_lora.safetensors</code></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span data-i18n="qsStep3">3. 単一ファイル ONNX 出力と Gradio WebUI 起動</span>
+              <button type="button" class="copy-btn" data-copy="cmd3" data-i18n="copyBtn">コピー</button>
+            </div>
+            <pre><code id="cmd3"># ARM/モバイル: tiered、非 VNNI x86: fp16
+python scripts/export_mobile_onnx.py \
+  --model ./runs/my_voice/kotolite_ft_e*_s1000.safetensors \
+  --config /path/to/dataset/config.json \
+  --char-vocab ./runs/g0_lite/char_vocab.json \
+  --dec-precision tiered \
+  --out ./runs/my_voice/kotolite_tiered.onnx
+
+# torch 不要の最小 WebUI
+pip install -r webui/requirements.txt
+python webui/app.py \
+  --models-dir ./runs/my_voice \
+  --char-vocab ./runs/g0_lite/char_vocab.json</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>KotoLite v1.0</strong> — <span data-i18n="footerLicense">AGPL-3.0（Style-Bert-VITS2 / Bert-VITS2 を継承）</span>
+        <p class="footer-note" data-i18n="footerData">
+          G_0_lite 蒸留コーパス：青空文庫（CC-BY-4.0）・日本語 Wikipedia（CC-BY-SA-3.0）。試聴データ：JVNV（CC BY-SA 4.0）。NISQA ONNX 重みは CC BY-NC-SA 4.0 のため評価専用で同梱しません。
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="benchmarks.md">benchmarks.md</a>
+        <a href="https://github.com/Untitled-Story/KotoLite" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://huggingface.co/Untitled-Story/KotoLite" target="_blank" rel="noopener">Hugging Face</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
