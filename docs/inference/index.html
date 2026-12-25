@@ -7,8 +7,8 @@
   <meta name="description" content="Run KotoLite 73.02 MiB BERT-free Japanese TTS directly inside your browser via ONNX Runtime Web (WASM). No backend server required." />
   <link rel="icon" type="image/svg+xml" href="../logo.svg" />
   <script src="./coi-serviceworker.js"></script>
-  <script type="module" crossorigin src="/inference/assets/index--WyP5mVU.js"></script>
-  <link rel="stylesheet" crossorigin href="/inference/assets/index-DCQDVTQq.css">
+  <script type="module" crossorigin src="/inference/assets/index-D7NGrq8S.js"></script>
+  <link rel="stylesheet" crossorigin href="/inference/assets/index-Cds_KQx_.css">
 </head>
 <body>
   <header class="topbar">
@@ -167,6 +167,31 @@
       </p>
     </footer>
   </main>
+
+  <div class="modal-backdrop" id="wasmModal" role="dialog" aria-modal="true" aria-labelledby="wasmModalTitle" hidden>
+    <div class="modal-card">
+      <h2 id="wasmModalTitle" data-i18n="modalTitle">これはブラウザ WASM による簡易デモです</h2>
+      <p class="modal-body" data-i18n="modalBody">
+        ブラウザ上の WASM にはネイティブの整数点積命令（<code>SDOT</code> / <code>AVX2</code> / <code>VNNI</code>）がなく、スレッド同期オーバーヘッドも重なるため、<strong>ネイティブ版より約 4× 低速</strong>になります。
+      </p>
+      <ul class="modal-stats">
+        <li data-i18n="modalStatM5"><strong>Apple M5 (4T):</strong> WASM RTF 0.49 vs ネイティブ <strong>RTF 0.113</strong></li>
+        <li data-i18n="modalStatPhone"><strong>スマホ実測 (Snapdragon 8 Elite):</strong> 3.1s 音声 → 推論 4.19s（RTF ≈ 1.35）</li>
+        <li data-i18n="modalStatDl"><strong>初回通信量:</strong> 約 80 MB（モデル 73 MiB + 辞書 6.4 MB、Cache API 保存）</li>
+      </ul>
+      <p class="modal-sub" data-i18n="modalSub">
+        音質・44.1 kHz 出力・音素列はネイティブ版と同一です。モバイル回線やサクッと聴き比べたい場合は、主サイトの試聴ルームが快適です。
+      </p>
+      <label class="modal-check">
+        <input type="checkbox" id="modalDontShow" />
+        <span data-i18n="modalDontShow">次回から表示しない</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="modalContinue" class="btn btn-primary" data-i18n="modalContinue">このまま試す</button>
+        <a href="../#listen" class="btn btn-outline" data-i18n="modalListen">試聴ルームを見る</a>
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>

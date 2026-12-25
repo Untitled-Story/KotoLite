@@ -78,6 +78,15 @@ const I18N = {
     g2pLabel: "G2P 読み / 音素プレビュー",
     perfTitle: "速度についての注記（WASM vs ネイティブ）",
     perfBody: "ブラウザ WASM は汎用 128-bit SIMD とスレッド同期の制約により、ネイティブ <code>onnxruntime</code> より約 <strong>4× 低速</strong>になります（参考：Apple M5 4T で <strong>WASM RTF 0.49</strong> / ネイティブ <strong>RTF 0.113</strong>、テスト文・ORT マイナー版は異なります）。音質・入力トークン・44.1 kHz 出力は同一です。COI 非対応環境では 1T WASM に自動縮退するためさらに遅くなります。本番組み込みは <a href=\"https://github.com/Untitled-Story/KotoLite\" target=\"_blank\" rel=\"noopener\">ネイティブ版</a> を推奨します。",
+    modalTitle: "これはブラウザ WASM による簡易デモです",
+    modalBody: "ブラウザ上の WASM にはネイティブの整数点積命令（<code>SDOT</code> / <code>AVX2</code> / <code>VNNI</code>）がなく、スレッド同期オーバーヘッドも重なるため、<strong>ネイティブ版より約 4× 低速</strong>になります。",
+    modalStatM5: "<strong>Apple M5 (4T):</strong> WASM RTF 0.49 vs ネイティブ <strong>RTF 0.113</strong>",
+    modalStatPhone: "<strong>スマホ実測 (Snapdragon 8 Elite):</strong> 3.1s 音声 → 推論 4.19s（RTF ≈ 1.35）",
+    modalStatDl: "<strong>初回通信量:</strong> 約 80 MB（モデル 73 MiB + 辞書 6.4 MB、Cache API 保存）",
+    modalSub: "音質・44.1 kHz 出力・音素列はネイティブ版と同一です。モバイル回線やサクッと聴き比べたい場合は、主サイトの試聴ルームが快適です。",
+    modalDontShow: "次回から表示しない",
+    modalContinue: "このまま試す",
+    modalListen: "試聴ルームを見る",
     footNote: "ベースモデル <code>G_0_lite</code> は青空文庫（CC-BY-4.0）・日本語 Wikipedia（CC-BY-SA-3.0）で蒸留。デモ話者は JVNV（CC BY-SA 4.0）の 156 発話で学習。日本語 G2P は <code>@hdae/yomi</code>（MIT）・辞書は NAIST-JDic（BSD）。エンジンは <strong>AGPL-3.0</strong>。",
     isoYes: "Multi-thread WASM: 有効",
     isoNo: "Single-thread WASM (COI 無効)",
@@ -112,6 +121,15 @@ const I18N = {
     g2pLabel: "G2P reading / phoneme preview",
     perfTitle: "Performance note (WASM vs native)",
     perfBody: "Because browser WASM uses generic 128-bit SIMD and worker thread sync instead of native integer dot-product instructions, it runs roughly <strong>4× slower</strong> than native <code>onnxruntime</code> (reference on Apple M5 4T: <strong>WASM RTF 0.49</strong> vs native <strong>RTF 0.113</strong>; different sentence and ORT patch version). Audio quality, phoneme tokens, and 44.1 kHz output are identical. Environments without Cross-Origin Isolation fall back to 1T WASM and run slower. For production or embedded apps, use <a href=\"https://github.com/Untitled-Story/KotoLite\" target=\"_blank\" rel=\"noopener\">native ONNX Runtime</a>.",
+    modalTitle: "Heads up: this is a browser WASM demo",
+    modalBody: "Browser WASM lacks native integer dot-product instructions (<code>SDOT</code> / <code>AVX2</code> / <code>VNNI</code>) and adds thread-sync overhead, so it runs roughly <strong>4× slower than native</strong>.",
+    modalStatM5: "<strong>Apple M5 (4T):</strong> WASM RTF 0.49 vs native <strong>RTF 0.113</strong>",
+    modalStatPhone: "<strong>Phone test (Snapdragon 8 Elite):</strong> 3.1s audio → 4.19s infer (RTF ≈ 1.35)",
+    modalStatDl: "<strong>First load:</strong> ~80 MB (73 MiB model + 6.4 MB dict, cached locally)",
+    modalSub: "Audio quality, 44.1 kHz output, and phoneme tokens match native. On mobile or cellular, try the pre-rendered listening room instead.",
+    modalDontShow: "Don't show again",
+    modalContinue: "Continue to demo",
+    modalListen: "Open listening room",
     footNote: "Base model <code>G_0_lite</code> distilled on Aozora Bunko (CC-BY-4.0) & Japanese Wikipedia (CC-BY-SA-3.0). Demo voice trained on JVNV (CC BY-SA 4.0, 156 clips). G2P: <code>@hdae/yomi</code> (MIT), dict: NAIST-JDic (BSD). License: <strong>AGPL-3.0</strong>.",
     isoYes: "Multi-thread WASM: ON",
     isoNo: "Single-thread WASM (no COI)",
@@ -146,6 +164,15 @@ const I18N = {
     g2pLabel: "G2P 假名 / 音素预览",
     perfTitle: "性能说明（WASM vs 原生推理）",
     perfBody: "受限于通用 128-bit SIMD 与 Worker 线程同步开销，缺少原生整数点积指令加速，浏览器 WASM 速度约为原生 <code>onnxruntime</code> 的 <strong>1/4</strong>（参考：Apple M5 4T 下 <strong>WASM RTF 0.49</strong> vs 原生 <strong>RTF 0.113</strong>，测试句与 ORT 小版本略有差异）。音质、音素输入与 44.1 kHz 输出完全一致；不支持 COI 的环境会自动降级为单线程 1T WASM。生产及游戏内嵌请使用<a href=\"https://github.com/Untitled-Story/KotoLite\" target=\"_blank\" rel=\"noopener\">原生 ONNX Runtime</a>。",
+    modalTitle: "提示：当前是浏览器 WASM 演示版",
+    modalBody: "浏览器 WASM 缺少原生整数点积指令（<code>SDOT</code> / <code>AVX2</code> / <code>VNNI</code>）且有线程同步开销，速度约为<strong>原生 ONNX Runtime 的 1/4</strong>，手机端会明显偏慢。",
+    modalStatM5: "<strong>Apple M5 (4T):</strong> WASM RTF 0.49 vs 原生 <strong>RTF 0.113</strong>",
+    modalStatPhone: "<strong>手机实测 (骁龙 8 Elite):</strong> 3.1s 音频 → 推理 4.19s（RTF ≈ 1.35）",
+    modalStatDl: "<strong>首次加载:</strong> 约 80 MB（模型 73 MiB + 词典 6.4 MB，写入缓存）",
+    modalSub: "音质、44.1 kHz 输出与音素输入均与原生版一致；手机流量或只想快速对比听感，建议直接去主站试听室。",
+    modalDontShow: "不再提示",
+    modalContinue: "继续体验",
+    modalListen: "去试听室",
     footNote: "底座 <code>G_0_lite</code> 仅使用青空文庫（CC-BY-4.0）与日文 Wikipedia（CC-BY-SA-3.0）蒸馏。演示声线源自 JVNV（CC BY-SA 4.0，156 条）。G2P：<code>@hdae/yomi</code>（MIT），词典：NAIST-JDic（BSD）。协议：<strong>AGPL-3.0</strong>。",
     isoYes: "多线程 WASM：已开启",
     isoNo: "单线程 WASM（未启用 COI）",
@@ -171,7 +198,7 @@ function applyI18n() {
   document.documentElement.lang = lang;
   $$("[data-i18n]").forEach((el) => {
     const k = el.dataset.i18n;
-    if (k === "lead" || k === "footNote" || k === "perfBody") el.innerHTML = t(k);
+    if (k === "lead" || k === "footNote" || k === "perfBody" || k === "modalBody" || k.startsWith("modalStat")) el.innerHTML = t(k);
     else el.textContent = t(k);
   });
   $$(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
@@ -352,3 +379,24 @@ $$(".lang-btn").forEach((b) => {
 });
 
 applyI18n();
+
+// Show honest WASM speed disclaimer modal on entry unless dismissed permanently.
+const wasmModal = $("#wasmModal");
+const dismissKey = "kotolite_wasm_warn_dismissed";
+const closeWasmModal = () => {
+  if ($("#modalDontShow").checked) {
+    localStorage.setItem(dismissKey, "1");
+  }
+  wasmModal.hidden = true;
+};
+if (!localStorage.getItem(dismissKey)) {
+  wasmModal.hidden = false;
+  $("#modalContinue").focus();
+}
+$("#modalContinue").addEventListener("click", closeWasmModal);
+wasmModal.addEventListener("click", (e) => {
+  if (e.target === wasmModal) closeWasmModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !wasmModal.hidden) closeWasmModal();
+});
