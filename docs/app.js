@@ -588,67 +588,60 @@
   function renderHBarChart(containerId, items, opts) {
     const container = $(containerId);
     container.innerHTML = "";
-    const W = 460;
-    const labelW = 108;
-    const valW = 62;
-    const plotW = W - labelW - valW - 8;
-    const rowH = 29;
-    const topPad = opts.refVal !== undefined ? 20 : 6;
-    const H = topPad + items.length * rowH + 6;
-    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "bar-svg" });
 
-    const scale = (v) => {
+    const list = document.createElement("div");
+    list.className = `hbar-list${opts.refVal !== undefined ? " has-ref" : ""}`;
+
+    const pct = (v) => {
       if (opts.log) {
         const lo = Math.log10(opts.min);
         const hi = Math.log10(opts.max);
-        return ((Math.log10(Math.max(opts.min, v)) - lo) / (hi - lo)) * plotW;
+        return Math.max(2, Math.min(100, ((Math.log10(Math.max(opts.min, v)) - lo) / (hi - lo)) * 100));
       }
-      return ((v - opts.min) / (opts.max - opts.min)) * plotW;
+      return Math.max(2, Math.min(100, ((v - opts.min) / (opts.max - opts.min)) * 100));
     };
 
-    if (opts.refVal !== undefined) {
-      const rx = labelW + scale(opts.refVal);
-      svg.appendChild(svgEl("line", {
-        x1: rx, y1: topPad - 4, x2: rx, y2: H - 6,
-        stroke: "#2e3448", "stroke-width": 1.4, "stroke-dasharray": "4 3", opacity: 0.75,
-      }));
-      const lbl = svgEl("text", {
-        x: rx, y: 11, "text-anchor": "middle", fill: "#2e3448",
-        "font-size": 10.5, "font-weight": 700,
-      });
-      lbl.textContent = `${t("realCeiling")} ${opts.refVal.toFixed(3)}`;
-      svg.appendChild(lbl);
-    }
+    const refPct = opts.refVal !== undefined ? pct(opts.refVal) : null;
 
-    items.forEach((it, i) => {
-      const y = topPad + i * rowH;
-      const bw = Math.max(4, scale(it.val));
+    items.forEach((it, idx) => {
+      const row = document.createElement("div");
+      row.className = "hbar-row";
 
-      const name = svgEl("text", {
-        x: labelW - 8, y: y + 17, "text-anchor": "end",
-        fill: "#2e3448", "font-size": 11.5, "font-weight": it.koto ? 700 : 500,
-      });
-      name.textContent = it.label;
-      svg.appendChild(name);
+      const label = document.createElement("div");
+      label.className = `hbar-label${it.koto ? " is-koto" : ""}`;
+      label.textContent = it.label;
 
-      svg.appendChild(svgEl("rect", {
-        x: labelW, y: y + 5, width: plotW, height: 16, rx: 5, fill: "#eff4fc",
-      }));
-      svg.appendChild(svgEl("rect", {
-        x: labelW, y: y + 5, width: bw, height: 16, rx: 5, fill: it.color,
-      }));
+      const track = document.createElement("div");
+      track.className = "hbar-track";
 
-      const val = svgEl("text", {
-        x: W - 2, y: y + 17, "text-anchor": "end",
-        fill: it.win ? "#168c69" : "#2e3448",
-        "font-size": 11.5, "font-weight": it.win ? 700 : 600,
-        "font-family": "SF Mono, ui-monospace, Menlo, monospace",
-      });
+      const fill = document.createElement("div");
+      fill.className = "hbar-fill";
+      fill.style.width = `${pct(it.val).toFixed(2)}%`;
+      fill.style.background = it.color;
+      track.appendChild(fill);
+
+      if (refPct !== null) {
+        const ref = document.createElement("div");
+        ref.className = `hbar-ref${idx === 0 ? " hbar-ref-top" : ""}`;
+        ref.style.left = `${refPct.toFixed(2)}%`;
+        if (idx === 0) {
+          const refLbl = document.createElement("span");
+          refLbl.className = "hbar-ref-label";
+          refLbl.textContent = `${t("realCeiling")} ${opts.refVal.toFixed(3)}`;
+          ref.appendChild(refLbl);
+        }
+        track.appendChild(ref);
+      }
+
+      const val = document.createElement("div");
+      val.className = `hbar-val${it.win ? " is-win" : ""}`;
       val.textContent = it.text;
-      svg.appendChild(val);
+
+      row.append(label, track, val);
+      list.appendChild(row);
     });
 
-    container.appendChild(svg);
+    container.appendChild(list);
   }
 
   function renderBench() {
@@ -732,62 +725,46 @@
   function renderIsa() {
     const el = $("#isaChart");
     el.innerHTML = "";
-    const W = 900;
-    const labelW = 248;
-    const badgeW = 148;
-    const plotW = W - labelW - badgeW - 14;
-    const rowH = 66;
-    const H = ISA_DATA.length * rowH + 10;
-    const maxRtf = 0.86;
-    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "bar-svg" });
+    const maxRtf = 0.65;
+    const list = document.createElement("div");
+    list.className = "isa-list";
 
-    ISA_DATA.forEach((d, i) => {
-      const y = 8 + i * rowH;
-      const t1 = svgEl("text", { x: 0, y: y + 20, fill: "#2e3448", "font-size": 14, "font-weight": 700 });
-      t1.textContent = d.host;
-      const t2 = svgEl("text", { x: 0, y: y + 38, fill: "#5b647e", "font-size": 12 });
-      t2.textContent = d.note;
-      svg.append(t1, t2);
+    ISA_DATA.forEach((d) => {
+      const row = document.createElement("div");
+      row.className = "isa-row";
 
-      // tiered bar
-      const tw = (d.tiered / maxRtf) * plotW;
-      svg.appendChild(svgEl("rect", { x: labelW, y: y + 6, width: plotW, height: 18, rx: 5, fill: "#eff4fc" }));
-      svg.appendChild(svgEl("rect", { x: labelW, y: y + 6, width: tw, height: 18, rx: 5, fill: "#2a9df4" }));
-      const tl = svgEl("text", {
-        x: labelW + tw + 8, y: y + 19, fill: "#2e3448", "font-size": 12,
-        "font-family": "SF Mono, ui-monospace, Menlo, monospace",
-        "font-weight": d.winner === "tiered" ? 700 : 500,
+      const hostBlock = document.createElement("div");
+      hostBlock.className = "isa-host-block";
+      hostBlock.innerHTML = `<div class="isa-host">${d.host}</div><div class="isa-note">${d.note}</div>`;
+
+      const bars = document.createElement("div");
+      bars.className = "isa-bars";
+      [
+        { key: "tiered", val: d.tiered, ms: d.tieredMs, color: "var(--sky)" },
+        { key: "fp16",   val: d.fp16,   ms: d.fp16Ms,   color: "var(--lavender)" },
+      ].forEach((b) => {
+        const line = document.createElement("div");
+        line.className = "isa-bar-line";
+        const pct = Math.min(100, (b.val / maxRtf) * 100).toFixed(1);
+        line.innerHTML = `
+          <span class="isa-bar-key">${b.key}</span>
+          <div class="isa-bar-track">
+            <div class="isa-bar-fill" style="width:${pct}%;background:${b.color};opacity:0.32"></div>
+            <span class="isa-bar-val${d.winner === b.key ? " is-win" : ""}">${b.val.toFixed(4)} (${b.ms})</span>
+          </div>
+        `;
+        bars.appendChild(line);
       });
-      tl.textContent = `${d.tiered.toFixed(4)} (${d.tieredMs})`;
-      svg.appendChild(tl);
 
-      // fp16 bar
-      const fw = (d.fp16 / maxRtf) * plotW;
-      svg.appendChild(svgEl("rect", { x: labelW, y: y + 30, width: plotW, height: 18, rx: 5, fill: "#eff4fc" }));
-      svg.appendChild(svgEl("rect", { x: labelW, y: y + 30, width: fw, height: 18, rx: 5, fill: "#846ef2" }));
-      const fl = svgEl("text", {
-        x: labelW + fw + 8, y: y + 43, fill: "#2e3448", "font-size": 12,
-        "font-family": "SF Mono, ui-monospace, Menlo, monospace",
-        "font-weight": d.winner === "fp16" ? 700 : 500,
-      });
-      fl.textContent = `${d.fp16.toFixed(4)} (${d.fp16Ms})`;
-      svg.appendChild(fl);
+      const win = document.createElement("div");
+      win.className = "isa-winner";
+      win.textContent = `${d.winner} ${d.ratio} ${t("faster")}`;
 
-      // winner tag
-      const bx = W - badgeW + 10;
-      svg.appendChild(svgEl("rect", {
-        x: bx, y: y + 13, width: badgeW - 14, height: 28, rx: 14,
-        fill: "#e7f7f1", stroke: "#168c69", "stroke-width": 1.2,
-      }));
-      const bt = svgEl("text", {
-        x: bx + (badgeW - 14) / 2, y: y + 31, "text-anchor": "middle",
-        fill: "#168c69", "font-size": 12, "font-weight": 700,
-      });
-      bt.textContent = `${d.winner} ${d.ratio} ${t("faster")}`;
-      svg.appendChild(bt);
+      row.append(hostBlock, bars, win);
+      list.appendChild(row);
     });
 
-    el.appendChild(svg);
+    el.appendChild(list);
   }
 
   function renderScaling() {
@@ -811,9 +788,12 @@
 
     const chart = $("#scaleChart");
     chart.innerHTML = "";
-    const W = 900;
-    const H = 260;
-    const pad = { l: 58, r: 124, t: 18, b: 32 };
+    const isNarrow = window.innerWidth <= 640;
+    const W = isNarrow ? 390 : 900;
+    const H = isNarrow ? 210 : 260;
+    const pad = isNarrow
+      ? { l: 44, r: 16, t: 14, b: 28 }
+      : { l: 58, r: 124, t: 18, b: 32 };
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
     const maxY = 7800;
@@ -821,19 +801,20 @@
     const yOf = (y) => pad.t + ph - (y / maxY) * ph;
 
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+    const fs = isNarrow ? 11.5 : 11;
 
     [0, 2000, 4000, 6000, 7500].forEach((gy) => {
       const yy = yOf(gy);
       svg.appendChild(svgEl("line", { x1: pad.l, y1: yy, x2: W - pad.r, y2: yy, stroke: "#e5ecf8", "stroke-width": 1 }));
-      const lbl = svgEl("text", { x: pad.l - 8, y: yy + 4, "text-anchor": "end", fill: "#5b647e", "font-size": 11, "font-family": "SF Mono, ui-monospace, monospace" });
+      const lbl = svgEl("text", { x: pad.l - 6, y: yy + 4, "text-anchor": "end", fill: "#5b647e", "font-size": fs, "font-family": "SF Mono, ui-monospace, monospace" });
       lbl.textContent = gy === 0 ? "0" : `${(gy / 1024).toFixed(1)}G`;
       svg.appendChild(lbl);
     });
 
     [1, 6, 10, 15, 20, 26].forEach((gx) => {
       const xx = xOf(gx);
-      const lbl = svgEl("text", { x: xx, y: H - 10, "text-anchor": "middle", fill: "#5b647e", "font-size": 11, "font-family": "SF Mono, ui-monospace, monospace" });
-      lbl.textContent = `N=${gx}`;
+      const lbl = svgEl("text", { x: xx, y: H - 8, "text-anchor": "middle", fill: "#5b647e", "font-size": fs, "font-family": "SF Mono, ui-monospace, monospace" });
+      lbl.textContent = isNarrow ? `${gx}` : `N=${gx}`;
       svg.appendChild(lbl);
     });
 
@@ -852,13 +833,14 @@
 
       // Dot at N
       const vy = yOf(s.base + s.per * N);
-      svg.appendChild(svgEl("circle", { cx, cy: vy, r: 4.5, fill: "#fff", stroke: s.color, "stroke-width": 2.5 }));
+      svg.appendChild(svgEl("circle", { cx, cy: vy, r: isNarrow ? 4 : 4.5, fill: "#fff", stroke: s.color, "stroke-width": 2.4 }));
 
-      // Right-end label
-      const endY = yOf(s.base + s.per * 26);
-      const elbl = svgEl("text", { x: W - pad.r + 8, y: endY + 4, fill: s.color, "font-size": 11, "font-weight": 700 });
-      elbl.textContent = s.label;
-      svg.appendChild(elbl);
+      if (!isNarrow) {
+        const endY = yOf(s.base + s.per * 26);
+        const elbl = svgEl("text", { x: W - pad.r + 8, y: endY + 4, fill: s.color, "font-size": 11, "font-weight": 700 });
+        elbl.textContent = s.label;
+        svg.appendChild(elbl);
+      }
     });
 
     chart.appendChild(svg);
@@ -916,6 +898,15 @@
     });
 
     $("#speakerSlider").addEventListener("input", renderScaling);
+
+    let lastNarrow = window.innerWidth <= 640;
+    window.addEventListener("resize", () => {
+      const nowNarrow = window.innerWidth <= 640;
+      if (nowNarrow !== lastNarrow) {
+        lastNarrow = nowNarrow;
+        renderScaling();
+      }
+    });
 
     $$(".copy-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
