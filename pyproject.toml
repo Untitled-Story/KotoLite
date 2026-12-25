@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kotolite"
+version = "1.0.0"
+description = "73 MiB single-file Japanese character TTS — BERT-free, 44.1 kHz, and fast on CPU."
+readme = "README.md"
+license = { text = "AGPL-3.0-or-later" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24,<2.0",
+    "onnxruntime>=1.17",
+    "pyopenjtalk>=0.3.4",
+    "num2words>=0.5.12",
+    "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+train = [
+    "torch>=2.1",
+    "torchaudio>=2.1",
+    "safetensors>=0.4",
+    "transformers>=4.38",
+    "huggingface-hub>=0.23",
+    "scikit-learn>=1.3",
+    "scipy>=1.11",
+    "pydantic>=2.0",
+    "librosa>=0.10",
+    "numba>=0.58",
+    "matplotlib>=3.7",
+    "pyyaml>=6.0",
+    "onnx>=1.16",
+    "pyarrow>=15.0",
+    "tqdm>=4.66",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["kotolite"]

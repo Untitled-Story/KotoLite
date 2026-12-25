@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Model weights, datasets & local experiments (never commit private voices/weights)
+*.safetensors
+*.pth
+*.pt
+*.onnx
+*.wav
+!docs/assets/*.wav
+*.ogg
+*.mp3
+*.npy
+Data/
+data/
+runs/
+model_assets/
+pretrained*/
+raw_corpus/
+
+# Internal design notes (local only)
+design/
+experiments/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.log
