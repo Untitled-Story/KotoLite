@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KotoLite — Browser WASM Inference</title>
+  <meta name="description" content="Run KotoLite 73.02 MiB BERT-free Japanese TTS directly inside your browser via ONNX Runtime Web (WASM). No backend server required." />
+  <link rel="icon" type="image/svg+xml" href="../logo.svg" />
+  <script src="./coi-serviceworker.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">KotoLite</span>
+        <span class="brand-ver">WASM</span>
+      </a>
+      <nav class="topnav" aria-label="Navigation">
+        <a href="../#listen" data-i18n="navDemos">試聴比較</a>
+        <a href="../#benchmarks" data-i18n="navBench">ベンチマーク</a>
+        <a href="https://github.com/Untitled-Story/KotoLite" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://huggingface.co/Untitled-Story/KotoLite" target="_blank" rel="noopener">HF</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="ja">日本語</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="zh">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="intro">
+      <h1 data-i18n="title">ブラウザ内リアルタイム音声合成</h1>
+      <p class="lead" data-i18n="lead">
+        サーバー無し。<strong>73.02 MiB</strong> の単一 ONNX モデルと日本語 G2P（<code>@hdae/yomi</code>）をすべて端末内の WASM 上で実行します。入力テキストは外部に送信されません。
+      </p>
+      <div class="env-strip">
+        <span id="envIsolation" class="env-pill">Checking…</span>
+        <span id="envCores" class="env-pill">CPU: —</span>
+        <span id="envCache" class="env-pill">JVNV F1 (CC BY-SA 4.0)</span>
+      </div>
+    </section>
+
+    <section class="panel loader-panel" id="loaderPanel">
+      <div class="loader-row">
+        <div>
+          <strong data-i18n="loadTitle">1. モデルと辞書を読み込む（初回のみ約 80 MB）</strong>
+          <p class="muted" id="loadSub" data-i18n="loadSub">
+            ブラウザの Cache API に保存されるため、2 回目以降は即座に起動します。手元の .onnx を直接読み込むことも可能です。
+          </p>
+        </div>
+        <div class="loader-btns">
+          <button type="button" id="loadBtn" class="btn btn-primary" data-i18n="loadBtn">モデルを読み込む</button>
+          <label class="btn btn-outline file-btn">
+            <span data-i18n="uploadBtn">ローカル .onnx を使う</span>
+            <input type="file" id="onnxFileInput" accept=".onnx" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="progress-group" id="progressGroup" hidden>
+        <div class="prog-row">
+          <span class="prog-label" data-i18n="progDict">日本語辞書 (yomi-dict, ~6.4 MB gzip)</span>
+          <span class="prog-val" id="dictProgText">0%</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill fill-lav" id="dictProgFill"></div></div>
+
+        <div class="prog-row">
+          <span class="prog-label" data-i18n="progModel">ONNX モデル (F1_tiered.onnx, 73.0 MiB)</span>
+          <span class="prog-val" id="modelProgText">0%</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill fill-sky" id="modelProgFill"></div></div>
+      </div>
+    </section>
+
+    <section class="panel synth-panel">
+      <div class="synth-grid">
+        <div class="synth-left">
+          <label class="field-label" for="textInput" data-i18n="inputLabel">2. 入力テキスト（日本語・最大 160 文字）</label>
+          <textarea id="textInput" rows="3" maxlength="160" placeholder="好きな日本語を入力してください...">こんにちは！今日はとてもいい天気ですね。サーバー無しでブラウザの中だけで喋っています。</textarea>
+          <div class="preset-row" id="presetRow"></div>
+
+          <div class="opt-row">
+            <label class="field">
+              <span class="field-label" data-i18n="styleLabel">スタイル</span>
+              <select id="styleSelect">
+                <option value="0">style_0</option>
+                <option value="1">style_1</option>
+                <option value="2">style_2</option>
+                <option value="3">style_3</option>
+                <option value="4">style_4</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label" data-i18n="threadsLabel">WASM スレッド</span>
+              <select id="threadsSelect">
+                <option value="1">1 thread</option>
+                <option value="2">2 threads</option>
+                <option value="4" selected>4 threads</option>
+              </select>
+            </label>
+          </div>
+
+          <details class="adv-details">
+            <summary data-i18n="advTitle">詳細パラメータ</summary>
+            <div class="adv-grid">
+              <label class="slider-field">
+                <span>sdp_ratio: <strong id="sdpVal">0.20</strong></span>
+                <input id="sdpRange" type="range" min="0" max="1" step="0.05" value="0.2" />
+              </label>
+              <label class="slider-field">
+                <span>noise_scale: <strong id="nsVal">0.50</strong></span>
+                <input id="nsRange" type="range" min="0" max="1.2" step="0.05" value="0.5" />
+              </label>
+              <label class="slider-field">
+                <span>noise_scale_w: <strong id="nswVal">0.80</strong></span>
+                <input id="nswRange" type="range" min="0" max="1.2" step="0.05" value="0.8" />
+              </label>
+              <label class="slider-field">
+                <span>length_scale: <strong id="lenVal">1.00</strong></span>
+                <input id="lenRange" type="range" min="0.6" max="1.8" step="0.05" value="1.0" />
+              </label>
+            </div>
+          </details>
+
+          <button type="button" id="synthBtn" class="btn btn-accent synth-btn" disabled data-i18n="synthBtn">音声を生成</button>
+        </div>
+
+        <div class="synth-right">
+          <div class="out-box">
+            <span class="field-label" data-i18n="outLabel">出力音声（44.1 kHz / 16-bit PCM WAV）</span>
+            <audio id="audioPlayer" controls class="audio-el"></audio>
+            <div class="out-actions">
+              <a id="downloadLink" class="btn btn-outline btn-sm disabled" download="kotolite_wasm.wav" data-i18n="dlBtn">WAV を保存</a>
+            </div>
+          </div>
+          <div class="status-box" id="statusBox" role="status" aria-live="polite" data-i18n="statusIdle">
+            まずは上の「モデルを読み込む」を押してください。
+          </div>
+          <div class="g2p-box" id="g2pBox" hidden>
+            <span class="g2p-label" data-i18n="g2pLabel">G2P 読み / 音素プレビュー</span>
+            <p class="g2p-text" id="g2pText"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="perf-note" aria-label="Performance note">
+      <strong data-i18n="perfTitle">速度についての注記（WASM vs ネイティブ）</strong>
+      <p data-i18n="perfBody">
+        ブラウザ WASM は汎用 128-bit SIMD とスレッド同期の制約により、ネイティブ <code>onnxruntime</code> より約 <strong>4× 低速</strong>になります（参考：Apple M5 4T で <strong>WASM RTF 0.49</strong> / ネイティブ <strong>RTF 0.113</strong>）。音質・音素列・44.1 kHz 出力は同一です。Cross-Origin Isolation 非対応環境では 1T WASM に自動縮退するためさらに遅くなります。本番・アプリ組み込みは <a href="https://github.com/Untitled-Story/KotoLite" target="_blank" rel="noopener">ネイティブ版</a> をご利用ください。
+      </p>
+    </aside>
+
+    <footer class="foot">
+      <p data-i18n="footNote">
+        ベースモデル <code>G_0_lite</code> は青空文庫（CC-BY-4.0）・日本語 Wikipedia（CC-BY-SA-3.0）で蒸留。デモ話者は JVNV（CC BY-SA 4.0）の 156 発話で学習。日本語 G2P は <code>@hdae/yomi</code>（MIT）・辞書は NAIST-JDic（BSD）。エンジンは <strong>AGPL-3.0</strong>。
+      </p>
+      <p class="foot-links">
+        <a href="../">← KotoLite ホーム</a>
+        <a href="https://github.com/Untitled-Story/KotoLite" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://huggingface.co/Untitled-Story/KotoLite" target="_blank" rel="noopener">Hugging Face</a>
+      </p>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

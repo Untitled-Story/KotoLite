@@ -33,3 +33,6 @@ experiments/
 .idea/
 .vscode/
 *.log
+
+# Node
+node_modules/
