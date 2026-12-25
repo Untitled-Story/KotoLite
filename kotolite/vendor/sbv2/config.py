@@ -229,7 +229,7 @@ class Translate_config:
 class Config:
     def __init__(self, config_path: str, path_config: PathConfig):
         if not Path(config_path).exists():
-            shutil.copy(src="default_config.yml", dst=config_path)
+            shutil.copy(src=_SBV2_ROOT / "default_config.yml", dst=config_path)
             logger.info(
                 f"A configuration file {config_path} has been generated based on the default configuration file default_config.yml."
             )
@@ -280,10 +280,14 @@ class Config:
 # Load and initialize the configuration
 
 
+_SBV2_ROOT = Path(__file__).resolve().parent
+
+
 def get_path_config() -> PathConfig:
-    path_config_path = Path("configs/paths.yml")
+    default_paths = _SBV2_ROOT / "configs" / "default_paths.yml"
+    path_config_path = _SBV2_ROOT / "configs" / "paths.yml"
     if not path_config_path.exists():
-        shutil.copy(src="configs/default_paths.yml", dst=path_config_path)
+        shutil.copy(src=default_paths, dst=path_config_path)
         logger.info(
             f"A configuration file {path_config_path} has been generated based on the default configuration file default_paths.yml."
         )
@@ -297,11 +301,13 @@ def get_path_config() -> PathConfig:
 
 def get_config() -> Config:
     path_config = get_path_config()
+    config_path = _SBV2_ROOT / "config.yml"
+    default_config_path = _SBV2_ROOT / "default_config.yml"
     try:
-        config = Config("config.yml", path_config)
+        config = Config(str(config_path), path_config)
     except (TypeError, KeyError):
         logger.warning("Old config.yml found. Replace it with default_config.yml.")
-        shutil.copy(src="default_config.yml", dst="config.yml")
-        config = Config("config.yml", path_config)
+        shutil.copy(src=default_config_path, dst=config_path)
+        config = Config(str(config_path), path_config)
 
     return config
