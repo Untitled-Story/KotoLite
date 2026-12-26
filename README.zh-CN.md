@@ -185,3 +185,4 @@ WebUI 参数说明见 [`webui/README.md`](webui/README.md)。
 - **公开底座（`G_0_lite.safetensors`）**：仅使用青空文庫（新字新仮名, `CC-BY-4.0`）与日文 Wikipedia（`CC-BY-SA-3.0`）蒸馏
 - **基准语料**：[JVNV](https://sites.google.com/site/shinnosuketakamichi/research-topics/jvnv_corpus)（`CC BY-SA 4.0`）
 - **评测权重说明**：评测所使用的 `NISQA` ONNX 权重遵循 `CC BY-NC-SA 4.0`，仅用于指标评测，不随本仓库分发。
+- **盲听测试致谢**：感谢 `Hayakawa_Len`、`Sundx`、`xiaocaoooo`、`南岭故江`、`菜鸡什么都不会` 参与本次[盲听测试](docs/benchmarks.md#8-informal-blinded-listening-checks-200-lufs)（连同作者共 `n = 6`）。

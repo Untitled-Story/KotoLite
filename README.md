@@ -185,3 +185,4 @@ WebUI の詳細は [`webui/README.md`](webui/README.md) を参照してくださ
 - **公開ベースモデル（`G_0_lite.safetensors`）**：青空文庫（新字新仮名, `CC-BY-4.0`）および日本語 Wikipedia（`CC-BY-SA-3.0`）のみを使用して蒸留
 - **ベンチマークコーパス**：[JVNV](https://sites.google.com/site/shinnosuketakamichi/research-topics/jvnv_corpus)（`CC BY-SA 4.0`）
 - **評価用重みに関する注記**：評価に用いた `NISQA` ONNX 重みは `CC BY-NC-SA 4.0` のため評価専用とし、本リポジトリには同梱・再配布しません。
+- **ブラインド聴き比べ協力（謝辞）**：[主観比較テスト](docs/benchmarks.md#8-informal-blinded-listening-checks-200-lufs)（`n = 6`）にご協力いただいた `Hayakawa_Len`、`Sundx`、`xiaocaoooo`、`南岭故江`、`菜鸡什么都不会` の皆さまに感謝いたします。

@@ -185,3 +185,4 @@ See [`webui/README.md`](webui/README.md) for WebUI options.
 - **Public base model (`G_0_lite.safetensors`):** Distilled exclusively on Aozora Bunko (`新字新仮名`, `CC-BY-4.0`) and Japanese Wikipedia (`CC-BY-SA-3.0`).
 - **Benchmark corpus:** [JVNV](https://sites.google.com/site/shinnosuketakamichi/research-topics/jvnv_corpus) (`CC BY-SA 4.0`).
 - **Evaluation weights note:** `NISQA` ONNX weights used during evaluation are licensed under `CC BY-NC-SA 4.0` and are not bundled or redistributed with this repository.
+- **Blind listening volunteers:** Thank you to `Hayakawa_Len`, `Sundx`, `xiaocaoooo`, `南岭故江`, and `菜鸡什么都不会` (along with the author) for participating in the [blinded listening check](docs/benchmarks.md#8-informal-blinded-listening-checks-200-lufs) (`n = 6`).

@@ -122,9 +122,34 @@ With the current unpruned `G_0_lite` shared base (`298.73 MiB`), `lora` beats `F
 
 ---
 
-## 8. Informal Blinded Listening Check (`n=1`, `−20.0 LUFS`)
+## 8. Informal Blinded Listening Checks (`−20.0 LUFS`)
 
-Internal 3-way preference check over `kotolite_full`, `kotolite_lora`, and `sbv2_deberta_156` across 3 sentences (`s01_cheer`, `s06_long`, `s07_kanji`) × 2 speakers (`F1`, `M1`), matched to **`−20.0 LUFS`**.
+### 8.1 Randomized 3-Way Check v2 (`n = 6` raters, `36` trials)
+
+Blind comparison over `sbv2_deberta_156` (`1,496.52 MiB`), `kotolite_lora` (`298.73 + 13.60 MiB`), and **`kotolite_onnx_tiered`** (`73.02 MiB`) across `F1` / `M1` × 3 sentences (`s01_cheer`, `s06_long`, `s07_kanji`), matched to **`−20.0 LUFS`**. Labels `A / B / C` were independently shuffled per `(speaker, sentence)` group (fixed seed `20261226`, 5 unique mappings across 6 groups).
+
+**Overall (`36` rank trials, max Borda `72.0`; `30` MOS ratings per model):**
+
+| Model | Deploy Size (MiB) | Borda Score | 1st-Place Count | Mean MOS (1–5) |
+| :--- | :---: | :---: | :---: | :---: |
+| `sbv2_deberta_156` | 1,496.52 | **39.0 / 72** | **14.0 / 36** | **3.40** |
+| **`kotolite_lora`** | 298.73 + 13.60 | 35.5 / 72 | 10.5 / 36 | 3.00 |
+| **`kotolite_onnx_tiered`** | **73.02** | 33.5 / 72 | 7.5 / 36 | 3.13 |
+
+**By Speaker (`18` rank trials each, max Borda `36.0`; `15` MOS ratings per model):**
+
+| Speaker | `sbv2_deberta_156` (Borda / 1st / MOS) | **`kotolite_lora`** (Borda / 1st / MOS) | **`kotolite_onnx_tiered`** (Borda / 1st / MOS) |
+| :--- | :---: | :---: | :---: |
+| **F1 (female)** | 17.0 / 6.0 / 3.00 | **21.0** / **7.0** / **3.13** | 16.0 / 5.0 / **3.13** |
+| **M1 (male)** | **22.0** / **8.0** / **3.80** | 14.5 / 3.5 / 2.87 | 17.5 / 2.5 / 3.13 |
+
+- **Scoring rule:** `1st = 2`, `2nd = 1`, `3rd = 0`. A 3-way tie (`A = B = C`) awards `1.0` each (`0` first-place credit); a 2-way tie for 1st (`A = B > C`) awards `1.5` each (`0.5` first-place credit) and `0.0` to 3rd.
+- **Caveats & notes:** `n = 6` volunteer raters (mixed Japanese proficiency; informal blinded check, not a formal native-speaker MOS evaluation). One rater submitted rankings only without MOS scores (`30` MOS ratings per model rather than `36`). One rater confirmed an inverted ranking dropdown on Group `06` (`M1` `s07_kanji`), corrected to match that row's MOS scores (`4 / 2 / 1`) and written note. Across all 6 raters, perceptual differences were generally narrow; `kotolite_onnx_tiered` (`20.49×` smaller) trailed `sbv2_deberta_156` by `0.27` overall MOS (`3.13` vs `3.40`) and slightly led on `F1` MOS (`3.13` vs `3.00`), with most of the gap concentrated on `M1` (`3.13` vs `3.80`).
+- **Acknowledgments:** Thank you to `Hayakawa_Len`, `Sundx`, `xiaocaoooo`, `南岭故江`, `菜鸡什么都不会`, and the author for participating in the blinded listening check.
+
+### 8.2 Earlier Internal 3-Way Check (`n = 1`, `−20.0 LUFS`)
+
+Earlier internal preference check over `kotolite_full`, `kotolite_lora`, and `sbv2_deberta_156` across the same 3 sentences × 2 speakers (`F1`, `M1`), matched to **`−20.0 LUFS`**.
 
 | Speaker / Sentence | Ranking (best → worst) |
 | :--- | :--- |
@@ -136,7 +161,7 @@ Internal 3-way preference check over `kotolite_full`, `kotolite_lora`, and `sbv2
 | `M1` `s07_kanji` | `kotolite_full` > `sbv2_deberta_156` > `kotolite_lora` |
 
 - **Tally (1st-place / Borda points, 1st=2, 2nd=1, tie=0.5 each, max 12):** `kotolite_full` **`4/6` (`10.0`)**, `kotolite_lora` **`2/6` (`6.5`)**, `sbv2_deberta_156` **`0/6` (`1.5`)**.
-- **Caveats:** Single listener (`n=1`); overall perceptual differences were noted as very close. `abx_key.json` randomized labels per speaker (not per sentence) and happened to produce the same mapping for both speakers (`A=full, B=sbv2_deberta_156, C=lora`). `gpt_sovits_156` and ONNX exports were not included in this 3-way pack.
+- **Caveats:** Single listener (`n=1`); overall perceptual differences were noted as very close. `abx_key.json` randomized labels per speaker (not per sentence) and happened to produce the same mapping for both speakers (`A=full, B=sbv2_deberta_156, C=lora`). `gpt_sovits_156` and ONNX exports were not included in this earlier pack.
 
 ---
 
